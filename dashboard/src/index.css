@@ -2,12 +2,17 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
+/* Room for the bike next to the login form. Anything narrower or squarer stacks them. */
+@custom-variant wide (@media (min-width: 80rem) and (min-aspect-ratio: 3/2));
+@custom-variant tall (@media (min-width: 80rem) and (min-aspect-ratio: 3/2) and (min-height: 50rem));
 
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Geist Variable", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -16,6 +21,8 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-cell: var(--cell);
+  --color-night: #0a1830;
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-success: var(--success);
@@ -38,16 +45,20 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  --shadow-card: 0 1px 1px oklch(0.2 0.02 255 / 4%);
-  --animate-grow: grow 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --shadow-card: var(--elevation-card);
+  --shadow-control: var(--elevation-control);
+  --shadow-float: var(--elevation-float);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-grow: grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-rise: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-settle: settle 3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-charge: charge 0.3s ease-out both;
+  --animate-lamp: lamp 0.7s linear both;
 
   @keyframes grow {
     from {
@@ -65,6 +76,37 @@
       transform: scaleX(1);
     }
   }
+  @keyframes settle {
+    from {
+      transform: scale(1.05);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes charge {
+    from {
+      opacity: 0.35;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* A bulb catching: one short blink, then on. */
+  @keyframes lamp {
+    0% {
+      opacity: 0;
+    }
+    18% {
+      opacity: 0.7;
+    }
+    34% {
+      opacity: 0.15;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
   @keyframes rise {
     from {
       opacity: 0;
@@ -77,76 +119,86 @@
   }
 }
 
-/* One blue for the brand and for "handled by AI"; orange only ever means "a person is needed". */
+/*
+ * Neutral graphite surfaces, so the emails and the charts carry the colour.
+ * One blue for the brand and for "handled by AI"; orange only ever means "a person is needed".
+ */
 :root {
-  --background: oklch(0.967 0.003 255);
-  --foreground: oklch(0.24 0.015 258);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.015 258);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.015 258);
-  --primary: #1f5fae;
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.004 255);
-  --secondary-foreground: oklch(0.25 0.02 258);
-  --muted: oklch(0.955 0.004 255);
-  --muted-foreground: oklch(0.47 0.015 258);
-  --accent: oklch(0.94 0.012 255);
-  --accent-foreground: oklch(0.25 0.02 258);
-  --destructive: oklch(0.55 0.21 27);
-  --success: oklch(0.5 0.13 155);
-  --warning: oklch(0.54 0.14 55);
-  --border: oklch(0.885 0.006 255);
-  --input: oklch(0.84 0.008 255);
-  --ring: oklch(0.62 0.14 255);
+  --background: #f8f8f9;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --primary: #256abf;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1f3;
+  --muted: #f3f3f5;
+  --muted-foreground: #5f5f68;
+  --accent: #ededf0;
+  --destructive: #cf2f2f;
+  --success: #18794e;
+  --warning: #ad5700;
+  --border: rgb(24 24 27 / 9%);
+  --input: rgb(24 24 27 / 16%);
+  --ring: #4b8ddd;
   --chart-1: #2a78d6;
   --chart-2: #eb6834;
-  --scrollbar: oklch(0.82 0.01 255);
-  --scrollbar-hover: oklch(0.68 0.015 255);
-  --radius: 0.375rem;
-  --sidebar: oklch(0.995 0 0);
-  --sidebar-foreground: oklch(0.2 0.02 258);
-  --sidebar-primary: #1f5fae;
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.945 0.01 255);
-  --sidebar-accent-foreground: oklch(0.2 0.02 258);
-  --sidebar-border: oklch(0.885 0.006 255);
-  --sidebar-ring: oklch(0.62 0.14 255);
+  --cell: rgb(24 24 27 / 4.5%);
+  --scrollbar: rgb(24 24 27 / 16%);
+  --scrollbar-hover: rgb(24 24 27 / 30%);
+  --sidebar: #f2f2f4;
+  --sidebar-accent: #ffffff;
+  --card-foreground: #18181b;
+  --popover-foreground: #18181b;
+  --secondary-foreground: #18181b;
+  --accent-foreground: #18181b;
+  --sidebar-foreground: #18181b;
+  --sidebar-primary: #256abf;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: rgb(24 24 27 / 9%);
+  --sidebar-ring: #4b8ddd;
+  --elevation-card: 0 1px 2px rgb(24 24 27 / 4%);
+  --elevation-control: 0 1px 2px rgb(24 24 27 / 8%), 0 0 0 1px rgb(24 24 27 / 6%);
+  --elevation-float: 0 8px 24px rgb(24 24 27 / 10%), 0 2px 6px rgb(24 24 27 / 6%);
 }
 
 .dark {
-  --background: oklch(0.27 0.012 258);
-  --foreground: oklch(0.96 0.005 255);
-  --card: oklch(0.315 0.013 258);
-  --card-foreground: oklch(0.96 0.005 255);
-  --popover: oklch(0.34 0.014 258);
-  --popover-foreground: oklch(0.96 0.005 255);
+  --background: #121214;
+  --foreground: #ededef;
+  --card: #18181b;
+  --popover: #212125;
   --primary: #6aa5ec;
-  --primary-foreground: oklch(0.16 0.02 258);
-  --secondary: oklch(0.36 0.014 258);
-  --secondary-foreground: oklch(0.96 0.005 255);
-  --muted: oklch(0.355 0.014 258);
-  --muted-foreground: oklch(0.78 0.015 258);
-  --accent: oklch(0.38 0.02 258);
-  --accent-foreground: oklch(0.96 0.005 255);
-  --destructive: oklch(0.72 0.17 22);
-  --success: oklch(0.77 0.14 155);
-  --warning: oklch(0.8 0.13 70);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.6 0.13 255);
-  --chart-1: #3987e5;
-  --chart-2: #d95926;
-  --scrollbar: oklch(1 0 0 / 18%);
-  --scrollbar-hover: oklch(1 0 0 / 30%);
-  --sidebar: oklch(0.295 0.013 258);
-  --sidebar-foreground: oklch(0.96 0.005 255);
+  --primary-foreground: #0c1420;
+  --secondary: #242428;
+  --muted: #222226;
+  --muted-foreground: #a0a0a9;
+  --accent: #2a2a2f;
+  --destructive: #f0716f;
+  --success: #4cc38a;
+  --warning: #f0a35a;
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 14%);
+  --ring: #4b8ddd;
+  --chart-1: #4a92e8;
+  --chart-2: #e8703c;
+  --cell: rgb(255 255 255 / 4.5%);
+  --scrollbar: rgb(255 255 255 / 16%);
+  --scrollbar-hover: rgb(255 255 255 / 30%);
+  --sidebar: #0d0d0f;
+  --sidebar-accent: #222226;
+  --card-foreground: #ededef;
+  --popover-foreground: #ededef;
+  --secondary-foreground: #ededef;
+  --accent-foreground: #ededef;
+  --sidebar-foreground: #ededef;
   --sidebar-primary: #6aa5ec;
-  --sidebar-primary-foreground: oklch(0.16 0.02 258);
-  --sidebar-accent: oklch(0.37 0.018 258);
-  --sidebar-accent-foreground: oklch(0.96 0.005 255);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.6 0.13 255);
+  --sidebar-primary-foreground: #0c1420;
+  --sidebar-accent-foreground: #ededef;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: #4b8ddd;
+  --elevation-card: inset 0 1px 0 rgb(255 255 255 / 3%);
+  --elevation-control: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 40%);
+  --elevation-float: 0 12px 32px rgb(0 0 0 / 50%);
 }
 
 @layer base {
@@ -158,6 +210,18 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 24%, transparent);
+  }
+  /* 1.5 of 24 is exactly one pixel at 16px, so every icon draws a sharp line. */
+  .lucide {
+    stroke-width: 1.5;
   }
   /* Thin, theme-coloured scrollbars instead of the thick system default. */
   * {
@@ -187,6 +251,17 @@
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }
+}
+
+/*
+ * Charge cells, after the battery gauge on an e-bike display. The mask slices whatever is
+ * inside into equal cells, so bars keep their exact length at any scale.
+ */
+@utility cells-y {
+  mask: linear-gradient(to top, #000 calc(100% - 3px), transparent 0) bottom / 100% calc(100% / var(--cells)) repeat-y;
+}
+@utility cells-x {
+  mask: linear-gradient(to right, #000 calc(100% - 2px), transparent 0) left / calc(100% / var(--cells)) 100% repeat-x;
 }
 
 @media (prefers-reduced-motion: reduce) {

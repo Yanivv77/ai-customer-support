@@ -3,6 +3,9 @@ import { useSyncExternalStore } from "react"
 const KEY = "dashboard-login"
 const DEMO = "demo"
 
+/** Set for the public demo build: sample data only, no login form. See vercel.json. */
+export const DEMO_ONLY = import.meta.env.VITE_DEMO_ONLY === "true"
+
 // A tiny external store over sessionStorage, so a 401 anywhere logs the whole app out.
 const listeners = new Set<() => void>()
 

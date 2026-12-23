@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 
 import { formatDay, formatWeekday, sectionLabel } from "@/lib/format"
 import type { DayBucket } from "@/lib/metrics"
@@ -10,42 +10,48 @@ function niceMax(value: number) {
   return steps.find((step) => step >= value) ?? Math.ceil(value / 50) * 50
 }
 
+/** How many emails one cell stands for, so a busy inbox still reads as cells and not as noise. */
+function cellUnit(max: number, mostCells: number) {
+  return [1, 2, 5, 10, 20, 50].find((unit) => max / unit <= mostCells && max % unit === 0) ?? max / 10
+}
+
+const cells = (count: number) => ({ "--cells": count }) as CSSProperties
+
 function LegendItem({ className, label }: { className: string; label: string }) {
   return (
-    <span className="flex items-center gap-1.5">
-      <span className={cn("size-2.5 rounded-[3px]", className)} aria-hidden />
+    <span className="flex items-center gap-2">
+      <span className={cn("h-2 w-3 rounded-[1px]", className)} aria-hidden />
       {label}
     </span>
   )
 }
 
-/** Emails per day, stacked: answered by the AI at the base, handed to a person on top. */
+// One pixel short, so rounding never lights a sliver of the next cell. The gap between cells hides it.
+const extent = (value: number, max: number) => (value > 0 ? `calc(${(value / max) * 100}% - 1px)` : "0px")
+
+/** Emails per day as charge cells: answered by the AI at the base, handed to a person on top. */
 export function VolumeChart({ days }: { days: DayBucket[] }) {
   const [active, setActive] = useState<number | null>(null)
   const max = niceMax(Math.max(1, ...days.map((day) => day.answered + day.escalated)))
+  const unit = cellUnit(max, 20)
   const ticks = [max, max / 2, 0]
+  const share = (value: number) => `${(value / max) * 100}%`
 
   return (
-    <figure className="px-5 pb-5">
-      <figcaption className="flex flex-wrap gap-x-4 gap-y-1 pt-3 text-xs text-muted-foreground">
-        <LegendItem className="bg-chart-1" label="Answered by AI" />
-        <LegendItem className="bg-chart-2" label="Handed to a person" />
-      </figcaption>
-
-      <div className="relative mt-4 h-44" onMouseLeave={() => setActive(null)}>
+    <figure className="px-5 pt-5 pb-5">
+      <div className="relative h-60" onMouseLeave={() => setActive(null)}>
         {ticks.map((tick, index) => (
-          <div
+          <span
             key={tick}
-            className="absolute inset-x-0 flex items-center gap-2"
-            style={{ top: `${(index / (ticks.length - 1)) * 100}%`, transform: "translateY(-50%)" }}
+            className="absolute left-0 w-5 -translate-y-1/2 text-right font-mono text-[11px] text-muted-foreground tabular-nums"
+            style={{ top: `${(index / (ticks.length - 1)) * 100}%` }}
             aria-hidden
           >
-            <span className="w-5 text-right text-[11px] text-muted-foreground tabular-nums">{tick}</span>
-            <span className={cn("h-px flex-1", tick === 0 ? "bg-border" : "bg-border/60")} />
-          </div>
+            {tick}
+          </span>
         ))}
 
-        <div className="absolute inset-y-0 right-0 left-7 flex items-end gap-1 sm:gap-2">
+        <div className="absolute inset-y-0 right-0 left-8 flex">
           {days.map((day, index) => {
             const total = day.answered + day.escalated
             const edge = index < 2 ? "left-0" : index > days.length - 3 ? "right-0" : "left-1/2 -translate-x-1/2"
@@ -57,39 +63,46 @@ export function VolumeChart({ days }: { days: DayBucket[] }) {
                 onFocus={() => setActive(index)}
                 onBlur={() => setActive(null)}
                 aria-label={`${formatWeekday(day.date)}: ${day.answered} answered by AI, ${day.escalated} handed to a person`}
-                className="group relative flex h-full flex-1 cursor-default flex-col justify-end outline-none"
+                className="group relative h-full flex-1 cursor-default px-[1.5px] outline-none"
               >
                 <span
                   className={cn(
-                    "mx-auto flex w-full max-w-12 origin-bottom animate-grow flex-col gap-0.5 transition-opacity",
-                    active !== null && active !== index && "opacity-45",
-                    "group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-card"
+                    "relative block h-full cells-y transition-opacity duration-150",
+                    active !== null && active !== index && "opacity-45"
                   )}
-                  style={{ height: `${(total / max) * 100}%`, animationDelay: `${index * 25}ms` }}
+                  style={cells(max / unit)}
                 >
-                  {day.escalated > 0 && <span className="rounded-t-[2px] bg-chart-2" style={{ flexGrow: day.escalated }} />}
-                  {day.answered > 0 && (
-                    <span className={cn("bg-chart-1", day.escalated === 0 && "rounded-t-[2px]")} style={{ flexGrow: day.answered }} />
-                  )}
+                  <span className="absolute inset-0 bg-cell" />
+                  <span
+                    className="absolute inset-0 origin-bottom animate-grow"
+                    style={{ animationDelay: `${index * 25}ms` }}
+                  >
+                    <span className="absolute inset-x-0 bottom-0 bg-chart-1" style={{ height: extent(day.answered, max) }} />
+                    <span
+                      className="absolute inset-x-0 bg-chart-2"
+                      style={{ bottom: extent(day.answered, max), height: extent(day.escalated, max) }}
+                    />
+                  </span>
                 </span>
+                <span className="pointer-events-none absolute -inset-y-1 inset-x-0 rounded-sm group-focus-visible:ring-2 group-focus-visible:ring-ring" />
 
                 {active === index && (
                   <span
                     role="tooltip"
                     className={cn(
-                      "pointer-events-none absolute z-10 mb-2 w-max rounded-lg border bg-popover px-3 py-2 text-left text-xs shadow-lg",
+                      "pointer-events-none absolute z-10 mb-2 w-max rounded-lg border bg-popover px-3 py-2.5 text-left text-xs shadow-float",
                       edge
                     )}
-                    style={{ bottom: `min(${(total / max) * 100}%, calc(100% - 5rem))` }}
+                    style={{ bottom: `min(${share(total)}, calc(100% - 5rem))` }}
                   >
                     <span className="block font-medium text-foreground">{formatWeekday(day.date)}</span>
-                    <span className="mt-1.5 flex items-center justify-between gap-4 text-muted-foreground">
+                    <span className="mt-2 flex items-center justify-between gap-6 text-muted-foreground">
                       <LegendItem className="bg-chart-1" label="Answered by AI" />
-                      <span className="font-medium text-foreground tabular-nums">{day.answered}</span>
+                      <span className="font-mono text-foreground tabular-nums">{day.answered}</span>
                     </span>
-                    <span className="mt-1 flex items-center justify-between gap-4 text-muted-foreground">
+                    <span className="mt-1 flex items-center justify-between gap-6 text-muted-foreground">
                       <LegendItem className="bg-chart-2" label="Handed to a person" />
-                      <span className="font-medium text-foreground tabular-nums">{day.escalated}</span>
+                      <span className="font-mono text-foreground tabular-nums">{day.escalated}</span>
                     </span>
                   </span>
                 )}
@@ -99,37 +112,64 @@ export function VolumeChart({ days }: { days: DayBucket[] }) {
         </div>
       </div>
 
-      <div className="mt-2 flex gap-1 pl-7 sm:gap-2" aria-hidden>
+      <div className="mt-3 flex pl-8" aria-hidden>
         {days.map((day, index) => (
-          <span key={day.date.toISOString()} className="flex-1 text-center text-[11px] whitespace-nowrap text-muted-foreground">
+          <span key={day.date.toISOString()} className="flex w-0 flex-1 justify-center text-[11px] whitespace-nowrap text-muted-foreground">
             {(days.length - 1 - index) % 3 === 0 ? formatDay(day.date) : ""}
           </span>
         ))}
       </div>
+
+      <figcaption className="mt-4 flex flex-wrap gap-x-5 gap-y-1 pl-8 text-xs text-muted-foreground">
+        <LegendItem className="bg-chart-1" label="Answered by AI" />
+        <LegendItem className="bg-chart-2" label="Handed to a person" />
+        <span className="sm:ml-auto">{unit === 1 ? "1 cell is 1 email" : `1 cell is ${unit} emails`}</span>
+      </figcaption>
     </figure>
   )
 }
 
-/** Tickets per topic. One measure, so one colour; the share answered by AI is written out. */
+/** One row of charge cells: answered by the AI, then handed to a person. The text next to it says the numbers. */
+export function CellStrip({ answered, escalated }: { answered: number; escalated: number }) {
+  const total = answered + escalated
+  const unit = [1, 2, 5, 10, 20, 50].find((size) => total / size <= 60) ?? total / 60
+  return (
+    <div className="relative h-4 w-full cells-x" style={cells(total / unit)} aria-hidden>
+      <span className="absolute inset-0 origin-left animate-[grow-x_0.9s_var(--ease-out)_both]">
+        <span className="absolute inset-y-0 left-0 bg-chart-1" style={{ width: extent(answered, total) }} />
+        <span className="absolute inset-y-0 bg-chart-2" style={{ left: extent(answered, total), width: extent(escalated, total) }} />
+      </span>
+    </div>
+  )
+}
+
+/** Tickets per topic, in the same cells and colours as the volume chart. */
 export function TopicBars({ topics }: { topics: TopicCount[] }) {
   const max = Math.max(1, ...topics.map((topic) => topic.total))
+  const unit = [1, 2, 5, 10, 20, 50].find((size) => max / size <= 40) ?? max / 40
   return (
-    <ul className="flex flex-col gap-4 px-5 pt-4 pb-5">
+    <ul className="flex flex-col gap-5 px-5 pt-5 pb-5">
       {topics.map((topic, index) => (
         <li key={topic.section}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="truncate font-medium">{sectionLabel(topic.section)}</span>
-            <span className="shrink-0 text-muted-foreground tabular-nums">
-              <span className="font-medium text-foreground">{topic.total}</span>
-              {" · "}
+            <span className="truncate">{sectionLabel(topic.section)}</span>
+            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
               {Math.round((topic.answered / topic.total) * 100)}% by AI
+              <span className="ml-3 inline-block min-w-5 text-right text-sm font-medium text-foreground">{topic.total}</span>
             </span>
           </div>
-          <div className="mt-1.5 h-2 rounded-full bg-muted">
-            <div
-              className="h-full origin-left animate-[grow-x_0.6s_cubic-bezier(0.22,1,0.36,1)_both] rounded-full bg-chart-1"
-              style={{ width: `${(topic.total / max) * 100}%`, animationDelay: `${index * 60}ms` }}
-            />
+          <div className="relative mt-2 h-3 cells-x" style={cells(max / unit)}>
+            <span className="absolute inset-0 bg-cell" />
+            <span
+              className="absolute inset-0 origin-left animate-[grow-x_0.6s_var(--ease-out)_both]"
+              style={{ animationDelay: `${index * 60}ms` }}
+            >
+              <span className="absolute inset-y-0 left-0 bg-chart-1" style={{ width: extent(topic.answered, max) }} />
+              <span
+                className="absolute inset-y-0 bg-chart-2"
+                style={{ left: extent(topic.answered, max), width: extent(topic.total - topic.answered, max) }}
+              />
+            </span>
           </div>
         </li>
       ))}

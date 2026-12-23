@@ -3,22 +3,12 @@ import { Fragment, useMemo, useState } from "react"
 import { Link, useNavigate } from "react-router"
 
 import { AddEntryForm } from "@/components/add-entry-form"
-import { EmptyState, ErrorState, Page, PageHeader, Panel, Segmented, Skeleton } from "@/components/primitives"
+import { EmptyState, ErrorState, Page, PageHeader, Panel, Segmented, Skeleton, Stat, StatGroup } from "@/components/primitives"
 import { Button } from "@/components/ui/button"
 import { formatDateTime, sectionLabel, timeAgo } from "@/lib/format"
 import { groupGaps, suggestTitle, type GapGroup } from "@/lib/gaps"
 import { useKnowledgeGaps } from "@/lib/queries"
 import { cn } from "@/lib/utils"
-
-function SummaryStat({ label, value, note }: { label: string; value: string | number; note: string }) {
-  return (
-    <Panel className="px-5 py-4">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{note}</p>
-    </Panel>
-  )
-}
 
 function GapRows({ group, added, onAdded }: { group: GapGroup; added: boolean; onAdded: () => void }) {
   const [open, setOpen] = useState(false)
@@ -35,7 +25,7 @@ function GapRows({ group, added, onAdded }: { group: GapGroup; added: boolean; o
 
   return (
     <Fragment>
-      <tr onClick={() => setOpen(!open)} className={cn("cursor-pointer border-t transition-colors hover:bg-muted/60", open && "bg-muted/40")}>
+      <tr onClick={() => setOpen(!open)} className={cn("cursor-pointer border-t transition-colors hover:bg-muted/60", open && "bg-muted/50")}>
         <td className="w-8 py-3 pl-3 align-top">
           <button
             type="button"
@@ -71,7 +61,7 @@ function GapRows({ group, added, onAdded }: { group: GapGroup; added: boolean; o
         <td className="py-2.5 pr-3 text-right align-top whitespace-nowrap" onClick={(click) => click.stopPropagation()}>
           {added ? (
             <span className="inline-flex items-center gap-2">
-              <span className="inline-flex h-6 items-center gap-1 rounded bg-success/10 px-1.5 text-xs font-medium text-success">
+              <span className="inline-flex h-6 items-center gap-1 rounded-md bg-success/10 px-2 text-xs font-medium text-success">
                 <CircleCheck className="size-3.5" aria-hidden />
                 Answer added
               </span>
@@ -97,7 +87,7 @@ function GapRows({ group, added, onAdded }: { group: GapGroup; added: boolean; o
         </td>
       </tr>
       {open && (
-        <tr className="bg-muted/40">
+        <tr className="bg-muted/50">
           <td />
           <td colSpan={5} className="pr-4 pb-4">
             {adding && !added && (
@@ -118,7 +108,7 @@ function GapRows({ group, added, onAdded }: { group: GapGroup; added: boolean; o
             </p>
             <ul className="flex max-w-3xl flex-col gap-2">
               {group.asks.map((ask) => (
-                <li key={ask.event_id} className="rounded-md border bg-card px-3.5 py-2.5 text-sm">
+                <li key={ask.event_id} className="rounded-lg border bg-card px-4 py-3 text-sm shadow-card">
                   <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-muted-foreground">
                     <span>
                       {ask.customer_email ?? "Unknown sender"} · {timeAgo(ask.created_at)}
@@ -176,11 +166,11 @@ export function KnowledgeGapsPage() {
       />
 
       {gaps && groups.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-3">
-          <SummaryStat label="Missing answers" value={open.length} note="different things customers asked about" />
-          <SummaryStat label="Emails affected" value={gaps.length} note="each one needed a person to reply" />
-          <SummaryStat label="Asked more than once" value={repeated} note="the best ones to answer first" />
-        </div>
+        <StatGroup className="sm:grid-cols-3">
+          <Stat label="Missing answers" value={open.length} note="different things customers asked about" />
+          <Stat label="Emails affected" value={gaps.length} note="each one needed a person to reply" />
+          <Stat label="Asked more than once" value={repeated} note="the best ones to answer first" />
+        </StatGroup>
       )}
 
       <Panel className="overflow-hidden">
@@ -216,7 +206,7 @@ export function KnowledgeGapsPage() {
           </EmptyState>
         ) : (
           <table className="w-full table-auto text-sm">
-            <thead className="bg-muted/50">
+            <thead>
               <tr>
                 <th className="w-8" />
                 <th scope="col" className={cn(HEAD, "w-full")}>

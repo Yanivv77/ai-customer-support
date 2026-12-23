@@ -39,7 +39,7 @@ function EventRows({ event }: { event: SupportEvent }) {
 
   return (
     <Fragment>
-      <tr onClick={() => setOpen(!open)} className={cn("cursor-pointer border-t transition-colors hover:bg-muted/60", open && "bg-muted/40")}>
+      <tr onClick={() => setOpen(!open)} className={cn("cursor-pointer border-t transition-colors duration-150 hover:bg-muted/60", open && "bg-muted/50")}>
         <td className="w-8 py-2.5 pl-3">
           <button
             type="button"
@@ -74,7 +74,7 @@ function EventRows({ event }: { event: SupportEvent }) {
         </td>
       </tr>
       {open && (
-        <tr id={panelId} className="bg-muted/40">
+        <tr id={panelId} className="bg-muted/50">
           <td />
           <td colSpan={5} className="pt-1 pr-4 pb-4">
             <div className="max-w-3xl space-y-4">
@@ -95,7 +95,7 @@ function EventRows({ event }: { event: SupportEvent }) {
               )}
               {result?.reply && (
                 <Detail icon={Mail} label="Email sent to the customer">
-                  <p dir="auto" className="rounded-md border bg-card px-3.5 py-3 leading-relaxed whitespace-pre-wrap">
+                  <p dir="auto" className="rounded-lg border bg-card px-4 py-3 leading-relaxed shadow-card whitespace-pre-wrap">
                     {result.reply}
                   </p>
                 </Detail>
@@ -111,7 +111,7 @@ function EventRows({ event }: { event: SupportEvent }) {
                 </div>
                 <div>
                   <dt className="inline">Gmail message </dt>
-                  <dd className="inline font-mono text-foreground">{event.gmail_message_id}</dd>
+                  <dd className="inline font-mono text-[11px] text-foreground">{event.gmail_message_id}</dd>
                 </div>
               </dl>
             </div>
@@ -147,7 +147,7 @@ export function ActivityPage() {
     <Page>
       <PageHeader
         title="Activity"
-        description="Every email the AI looked at, and the reasoning behind each decision."
+        description="Every email the AI looked at, and the reasoning behind each decision"
         action={<CheckInboxButton />}
       />
 
@@ -182,7 +182,7 @@ export function ActivityPage() {
           </EmptyState>
         ) : (
           <table className="w-full table-auto text-sm">
-            <thead className="bg-muted/50">
+            <thead>
               <tr>
                 <th className="w-8" />
                 <th scope="col" className={HEAD}>Outcome</th>

@@ -24,11 +24,11 @@ const NAV: NavItem[] = [
 function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/16%)]">
         <Zap className="size-4 fill-current" aria-hidden />
       </span>
       <div className="leading-tight">
-        <p className="text-sm font-semibold">EBikes IL</p>
+        <p className="text-sm font-medium">EBikes IL</p>
         <p className="text-xs text-muted-foreground">Support autopilot</p>
       </div>
     </div>
@@ -43,7 +43,7 @@ function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label="Switch between light and dark theme"
-      className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Sun className="hidden size-4 dark:block" aria-hidden />
       <Moon className="size-4 dark:hidden" aria-hidden />
@@ -56,15 +56,11 @@ function Heartbeat() {
   const { data: events } = useEvents(5)
   const latest = events?.[0]
   return (
-    <div className="flex items-center gap-2.5 rounded-lg border bg-card px-3 py-2.5">
-      <span className={cn("size-2 shrink-0 rounded-full", latest ? "bg-success" : "bg-muted-foreground/40")} aria-hidden />
-      <div className="min-w-0 leading-tight">
-        <p className="text-xs font-medium">Last email handled</p>
-        <p className="truncate text-xs text-muted-foreground">
-          {latest ? timeAgo(latest.created_at) : "Nothing yet"}
-        </p>
-      </div>
-    </div>
+    <p className="flex items-center gap-2 px-2.5 text-xs text-muted-foreground">
+      <span className={cn("h-3 w-1.5 shrink-0 rounded-[1px]", latest ? "bg-success" : "bg-muted-foreground/40")} aria-hidden />
+      Last email
+      <span className="ml-auto truncate text-foreground">{latest ? timeAgo(latest.created_at) : "none yet"}</span>
+    </p>
   )
 }
 
@@ -81,8 +77,8 @@ export function AppShell() {
 
   const link = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "flex h-9 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-      isActive && "bg-sidebar-accent text-foreground"
+      "flex h-9 shrink-0 lg:h-8 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+      isActive && "bg-sidebar-accent text-foreground shadow-control hover:bg-sidebar-accent"
     )
 
   const nav = NAV.map((item) => (
@@ -91,7 +87,7 @@ export function AppShell() {
       {item.label}
       {(badges[item.to]?.count ?? 0) > 0 && (
         <span
-          className="ml-auto rounded-full bg-warning/15 px-1.5 text-xs font-semibold text-warning tabular-nums"
+          className="ml-auto min-w-5 rounded-sm bg-warning/12 px-1 text-center font-mono text-[11px] leading-5 font-medium text-warning tabular-nums"
           aria-label={`${badges[item.to].count} ${badges[item.to].label}`}
         >
           {badges[item.to].count}
@@ -110,28 +106,30 @@ export function AppShell() {
       </a>
 
       {/* Desktop: a fixed sidebar. */}
-      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r bg-sidebar p-4 lg:flex">
-        <Brand />
-        <nav aria-label="Main" className="mt-7 flex flex-col gap-1">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-sidebar p-3 lg:flex">
+        <div className="px-2 pt-2">
+          <Brand />
+        </div>
+        <nav aria-label="Main" className="mt-8 flex flex-col gap-6">
           {(["Support", "AI"] as const).map((group) => (
-            <div key={group} className="mb-3 flex flex-col gap-1">
-              <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{group}</p>
+            <div key={group} className="flex flex-col gap-0.5">
+              <p className="px-2.5 pb-2 text-xs text-muted-foreground">{group}</p>
               {nav.filter((_, index) => NAV[index].group === group)}
             </div>
           ))}
         </nav>
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="mt-auto flex flex-col gap-3 pt-6">
           {demo && (
-            <p className="rounded-lg bg-primary/10 px-3 py-2 text-xs text-primary">
-              <span className="font-semibold">Sample data.</span> Nothing here is a real customer.
+            <p className="px-2.5 text-xs leading-5 text-muted-foreground">
+              <span className="font-medium text-foreground">Sample data.</span> Nothing here is a real customer.
             </p>
           )}
           <Heartbeat />
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between border-t pt-3">
             <button
               type="button"
               onClick={logout}
-              className="flex h-8 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground transition-colors outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-8 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               <LogOut className="size-4" aria-hidden />
               {demo ? "Exit sample data" : "Log out"}
@@ -151,7 +149,7 @@ export function AppShell() {
               type="button"
               onClick={logout}
               aria-label={demo ? "Exit sample data" : "Log out"}
-              className="flex size-8 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-8 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               <LogOut className="size-4" aria-hidden />
             </button>
@@ -162,7 +160,7 @@ export function AppShell() {
         </nav>
       </header>
 
-      <main id="main" className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:py-6">
+      <main id="main" className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
         {/* Keyed by page, so moving to another page clears a crash. */}
         <ErrorBoundary key={pathname.split("/")[1]}>
           <Outlet />

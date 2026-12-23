@@ -1,9 +1,9 @@
 import {
   BookOpen,
-  Bot,
   CircleAlert,
   CircleCheck,
   FlaskConical,
+  LoaderCircle,
   Mail,
   Play,
   RotateCcw,
@@ -11,13 +11,14 @@ import {
   ShieldCheck,
   SearchX,
   UserRound,
+  Zap,
   type LucideIcon,
 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useLocation } from "react-router"
 
 import { AddEntryForm } from "@/components/add-entry-form"
-import { EmptyState, Page, PageHeader, Panel } from "@/components/primitives"
+import { EmptyState, Kbd, Page, PageHeader, Panel } from "@/components/primitives"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -101,9 +102,9 @@ function Step({
       <span className="absolute top-8 bottom-0 left-[13px] w-px bg-border group-last:hidden" aria-hidden />
       <span
         className={cn(
-          "relative flex size-7 shrink-0 items-center justify-center rounded-full border bg-card",
-          tone === "good" && "border-success/30 bg-success/10 text-success",
-          tone === "warn" && "border-warning/30 bg-warning/10 text-warning",
+          "relative flex size-7 shrink-0 items-center justify-center rounded-md border bg-card",
+          tone === "good" && "border-transparent bg-primary/10 text-primary",
+          tone === "warn" && "border-transparent bg-warning/12 text-warning",
           tone === "muted" && "text-muted-foreground"
         )}
       >
@@ -124,7 +125,7 @@ function Check({ label, hit }: { label: string; hit: boolean }) {
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1 rounded px-1.5 text-xs font-medium",
+        "inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-xs font-medium",
         hit ? "bg-warning/12 text-warning" : "bg-muted text-muted-foreground"
       )}
     >
@@ -152,21 +153,21 @@ function Result({
   const [added, setAdded] = useState(false)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex animate-rise flex-col gap-5">
       <div
         className={cn(
-          "flex flex-wrap items-start justify-between gap-3 rounded-md border px-4 py-3.5",
-          replies ? "border-success/30 bg-success/8" : "border-warning/30 bg-warning/8"
+          "flex flex-wrap items-start justify-between gap-3 rounded-lg px-4 py-4",
+          replies ? "bg-primary/8" : "bg-warning/8"
         )}
       >
         <div className="flex gap-3">
           {replies ? (
-            <Bot className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
+            <Zap className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
           ) : (
             <UserRound className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
           )}
           <div>
-            <p className="font-semibold">{replies ? "The AI would reply on its own" : "The AI would hand this to a person"}</p>
+            <p className="font-medium">{replies ? "The AI would reply on its own" : "The AI would hand this to a person"}</p>
             <p className="mt-0.5 text-sm text-foreground/80">{RULES[result.rule] ?? decision.reason}</p>
           </div>
         </div>
@@ -174,7 +175,7 @@ function Result({
       </div>
 
       {decision.knowledge_gap && (
-        <div className="rounded-md border border-dashed border-warning/50 px-4 py-3.5">
+        <div className="rounded-lg border border-dashed border-warning/50 px-4 py-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex gap-3">
               <SearchX className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
@@ -213,8 +214,8 @@ function Result({
         </div>
       )}
 
-      <section aria-labelledby="email-preview" className="overflow-hidden rounded-md border bg-card">
-        <header className="border-b bg-muted/40 px-4 py-2.5 text-sm">
+      <section aria-labelledby="email-preview" className="overflow-hidden rounded-lg border bg-card shadow-card">
+        <header className="border-b px-4 py-3 text-sm">
           <h3 id="email-preview" className="flex items-center gap-2 font-medium">
             <Mail className="size-4 text-muted-foreground" aria-hidden />
             {replies ? "The reply the customer would get" : "The holding reply the customer would get"}
@@ -229,7 +230,7 @@ function Result({
       </section>
 
       <section aria-labelledby="how-it-decided">
-        <h3 id="how-it-decided" className="mb-3 text-sm font-semibold">
+        <h3 id="how-it-decided" className="mb-4 text-[15px] font-medium">
           How it decided
         </h3>
         <ol>
@@ -267,7 +268,7 @@ function Result({
                 {sources.length > 0 && (
                   <span className="mb-1.5 flex flex-wrap gap-1.5">
                     {sources.map((source) => (
-                      <span key={source} className="inline-flex h-6 items-center rounded border bg-card px-1.5 text-xs text-foreground">
+                      <span key={source} className="inline-flex h-6 items-center rounded-md border bg-card px-2 text-xs text-foreground">
                         {sectionLabel(source)}
                       </span>
                     ))}
@@ -335,7 +336,7 @@ export function TryEmailPage() {
         }
       />
 
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <Panel className="flex min-h-0 flex-col">
           <form
             className="flex min-h-0 flex-1 flex-col gap-4 p-5"
@@ -354,7 +355,7 @@ export function TryEmailPage() {
                     onClick={() => pickExample(example.email)}
                     className={cn(
                       "h-7 rounded-md border px-2.5 text-xs font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                      email.body === example.email.body && "border-primary/40 bg-primary/8 text-foreground"
+                      email.body === example.email.body && "border-primary bg-primary/8 text-foreground hover:bg-primary/8"
                     )}
                   >
                     {example.label}
@@ -405,7 +406,11 @@ export function TryEmailPage() {
               The email has attachments
             </label>
             <div className="flex items-center justify-between gap-3 border-t pt-4">
-              <p className="text-xs text-muted-foreground">Ctrl+Enter to run</p>
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Kbd>Ctrl</Kbd>
+                <Kbd>Enter</Kbd>
+                <span className="ml-0.5">runs it</span>
+              </p>
               <Button type="submit" disabled={!email.body.trim() || simulate.isPending} className="h-9 px-4">
                 <Play aria-hidden />
                 {simulate.isPending ? "Running" : "Run the AI"}
@@ -418,8 +423,8 @@ export function TryEmailPage() {
           <div className="p-5">
             {simulate.isPending ? (
               <div role="status" className="flex flex-col items-center gap-3 py-16 text-center">
-                <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <FlaskConical className="size-5 animate-pulse" aria-hidden />
+                <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <LoaderCircle className="size-5 animate-spin" aria-hidden />
                 </span>
                 <p className="text-sm font-medium">
                   The AI is reading the email · <Elapsed />
@@ -431,7 +436,7 @@ export function TryEmailPage() {
               </div>
             ) : simulate.error ? (
               <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
-                <span className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
                   <CircleAlert className="size-5" aria-hidden />
                 </span>
                 <p className="text-sm font-medium">The AI could not answer</p>

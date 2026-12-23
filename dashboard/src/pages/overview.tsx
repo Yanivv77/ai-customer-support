@@ -1,9 +1,10 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Bot, Clock, Inbox, Mail, PartyPopper, UserRound, type LucideIcon } from "lucide-react"
+import { ArrowRight, CircleCheck, Inbox, Mail } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router"
 
-import { TopicBars, VolumeChart } from "@/components/charts"
-import { CheckInboxButton, EmptyState, ErrorState, Page, PageHeader, Panel, PanelHeader, Skeleton } from "@/components/primitives"
+import { BayScene } from "@/components/bay-scene"
+import { CellStrip, TopicBars, VolumeChart } from "@/components/charts"
+import { CheckInboxButton, EmptyState, ErrorState, Page, Panel, PanelHeader, Skeleton, Stat, StatGroup } from "@/components/primitives"
 import { StatusIcon } from "@/components/status-badge"
 import { formatDuration, sectionLabel, timeAgo } from "@/lib/format"
 import { fillDays, summarise } from "@/lib/metrics"
@@ -30,53 +31,25 @@ function useCountUp(target: number) {
   return value
 }
 
-type Trend = { text: string; direction: "up" | "down" | "flat"; good: boolean }
+type Trend = { text: string; good: boolean }
 
-function Stat({
-  icon: Icon,
-  label,
-  value,
-  format,
-  trend,
-  note,
-}: {
-  icon: LucideIcon
-  label: string
-  value: number | null
-  format: (value: number) => string
-  trend?: Trend | null
-  note: string
-}) {
+function CountUp({ value, format }: { value: number | null; format: (value: number) => string }) {
   const shown = useCountUp(value ?? 0)
-  const Arrow = trend?.direction === "down" ? ArrowDownRight : ArrowUpRight
-  return (
-    <Panel className="p-5">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Icon className="size-4" aria-hidden />
-        {label}
-      </div>
-      <p className="mt-3 text-[1.75rem] font-semibold tracking-tight tabular-nums">{value === null ? "–" : format(shown)}</p>
-      <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-        {trend && trend.direction !== "flat" && (
-          <span className={cn("inline-flex items-center font-medium", trend.good ? "text-success" : "text-warning")}>
-            <Arrow className="size-3.5" aria-hidden />
-            {trend.text}
-          </span>
-        )}
-        {note}
-      </p>
-    </Panel>
-  )
+  return value === null ? "–" : format(shown)
+}
+
+function Change({ trend }: { trend: Trend | null }) {
+  if (!trend) return null
+  return <span className={cn("mr-1.5 font-medium", trend.good ? "text-success" : "text-warning")}>{trend.text}</span>
 }
 
 function compare(current: number | null, previous: number | null, unit: "%" | "pts", higherIsBetter: boolean): Trend | null {
   if (current === null || previous === null || previous === 0) return null
   const change = unit === "%" ? ((current - previous) / previous) * 100 : (current - previous) * 100
   const rounded = Math.round(change)
-  if (rounded === 0) return { text: "", direction: "flat", good: true }
+  if (rounded === 0) return null
   return {
-    text: `${Math.abs(rounded)}${unit === "%" ? "%" : " pts"}`,
-    direction: rounded > 0 ? "up" : "down",
+    text: `${rounded > 0 ? "+" : "−"}${Math.abs(rounded)}${unit === "%" ? "%" : " pts"}`,
     good: rounded > 0 === higherIsBetter,
   }
 }
@@ -104,14 +77,47 @@ function FeedRow({ event }: { event: SupportEvent }) {
             {timeAgo(event.created_at)}
           </time>
         </p>
-        <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{event.error ?? event.result?.reason ?? ""}</p>
+        <p className="mt-0.5 truncate text-sm text-muted-foreground">{event.error ?? event.result?.reason ?? ""}</p>
       </div>
     </li>
   )
 }
 
+type Week = { answered: number; handled: number }
+
+function headline({ answered, handled }: Week) {
+  if (handled === 0) return "No emails came in"
+  return `The AI answered ${answered} of ${handled} ${handled === 1 ? "email" : "emails"}`
+}
+
+/** The last 7 days in one sentence. Keeps its size while `week` is loading, so nothing below it jumps. */
+function Lead({ week }: { week?: Week }) {
+  return (
+    <header className="dark relative isolate flex min-h-56 flex-col justify-between gap-6 overflow-hidden rounded-xl bg-night p-5 text-white sm:p-6">
+      <BayScene
+        sizes="700px"
+        className="absolute inset-y-0 right-0 -z-10 w-full max-w-[43rem] mask-l-from-45% opacity-35 sm:opacity-100"
+        imageClassName="object-[50%_86%]"
+      />
+      <div className="max-w-xs xl:max-w-md">
+        <div className="flex items-baseline gap-2 text-sm">
+          <h1 className="font-medium">Overview</h1>
+          <span className="text-white/75">Last 7 days</span>
+        </div>
+        <p className="mt-2 min-h-[2.2em] text-[1.75rem] leading-[1.1] font-medium tracking-[-0.02em] text-balance sm:text-[2rem]">
+          {week && headline(week)}
+        </p>
+      </div>
+      <div className="flex flex-col items-start gap-5 sm:max-w-xs xl:max-w-md">
+        {week && week.handled > 0 && <CellStrip answered={week.answered} escalated={week.handled - week.answered} />}
+        <CheckInboxButton />
+      </div>
+    </header>
+  )
+}
+
 const viewAll =
-  "flex shrink-0 items-center gap-1 rounded text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+  "flex shrink-0 items-center gap-1 rounded text-sm font-medium text-primary outline-none underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
 
 export function OverviewPage() {
   const stats = useStats()
@@ -119,12 +125,11 @@ export function OverviewPage() {
   const waiting = useTicketList(WAITING)
 
   const volume = useMemo(() => (stats.data ? fillDays(stats.data.days, DAYS) : []), [stats.data])
-  const header = <PageHeader title="Overview" description="How the AI handled your support inbox." action={<CheckInboxButton />} />
 
   if (stats.error) {
     return (
       <Page>
-        {header}
+        <Lead />
         <Panel>
           <ErrorState error={stats.error} onRetry={stats.refetch} />
         </Panel>
@@ -135,15 +140,11 @@ export function OverviewPage() {
   if (!stats.data) {
     return (
       <Page>
-        {header}
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton key={index} className="h-32 rounded-lg" />
-          ))}
-        </div>
-        <div className="grid gap-4 xl:grid-cols-3">
-          <Skeleton className="h-80 rounded-lg xl:col-span-2" />
-          <Skeleton className="h-80 rounded-lg" />
+        <Lead />
+        <Skeleton className="h-[33rem] rounded-xl sm:h-66 xl:h-33" />
+        <div className="grid gap-5 xl:grid-cols-3">
+          <Skeleton className="h-96 rounded-xl xl:col-span-2" />
+          <Skeleton className="h-96 rounded-xl" />
         </div>
       </Page>
     )
@@ -156,36 +157,43 @@ export function OverviewPage() {
 
   return (
     <Page>
-      {header}
+      <Lead week={current} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatGroup className="sm:grid-cols-2 xl:grid-cols-4">
         <Stat
-          icon={Mail}
           label="Emails handled"
-          value={current.handled}
-          format={(value) => Math.round(value).toString()}
-          trend={compare(current.handled, previous.handled, "%", true)}
-          note="last 7 days, vs the 7 before"
+          value={<CountUp value={current.handled} format={(value) => Math.round(value).toString()} />}
+          note={
+            <>
+              <Change trend={compare(current.handled, previous.handled, "%", true)} />
+              vs the 7 days before
+            </>
+          }
         />
         <Stat
-          icon={Bot}
           label="Answered without a person"
-          value={current.automationRate}
-          format={(value) => `${Math.round(value * 100)}%`}
-          trend={compare(current.automationRate, previous.automationRate, "pts", true)}
-          note={`${current.answered} of ${current.handled} emails`}
+          value={<CountUp value={current.automationRate} format={(value) => `${Math.round(value * 100)}%`} />}
+          note={
+            <>
+              <Change trend={compare(current.automationRate, previous.automationRate, "pts", true)} />
+              vs the 7 days before, {current.answered} of {current.handled} emails
+            </>
+          }
         />
-        <Stat icon={Clock} label="Median time to reply" value={current.medianSeconds} format={formatDuration} note="from email in to reply sent" />
         <Stat
-          icon={UserRound}
-          label="Waiting for a person"
-          value={waitingCount}
-          format={(value) => Math.round(value).toString()}
-          note={waitingCount ? "tickets with a suggested next step" : "nothing needs you right now"}
+          label="Median time to reply"
+          value={<CountUp value={current.medianSeconds} format={formatDuration} />}
+          note="from email in to reply sent"
         />
-      </div>
+        <Stat
+          label="Waiting for a person"
+          value={<CountUp value={waitingCount} format={(value) => Math.round(value).toString()} />}
+          urgent={waitingCount > 0}
+          note={waitingCount ? "tickets to answer now" : "nothing needs you right now"}
+        />
+      </StatGroup>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid gap-5 xl:grid-cols-3">
         <Panel className="xl:col-span-2">
           <PanelHeader title="Emails per day" description={`Last ${DAYS} days`} />
           {hasVolume ? (
@@ -202,7 +210,7 @@ export function OverviewPage() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
         <Panel>
           <PanelHeader
             title="Waiting for a person"
@@ -221,7 +229,7 @@ export function OverviewPage() {
               <Skeleton className="h-14" />
             </div>
           ) : waiting.data.items.length ? (
-            <ul className="mt-3 divide-y border-t">
+            <ul className="mt-4 divide-y border-t">
               {waiting.data.items.map((ticket) => (
                 <li key={ticket.id}>
                   <Link
@@ -251,7 +259,7 @@ export function OverviewPage() {
               ))}
             </ul>
           ) : (
-            <EmptyState icon={PartyPopper} title="All clear">
+            <EmptyState icon={CircleCheck} title="All clear">
               No ticket is waiting for a person.
             </EmptyState>
           )}
@@ -275,7 +283,7 @@ export function OverviewPage() {
               <Skeleton className="h-14" />
             </div>
           ) : events.data.length ? (
-            <ul className="mt-3 divide-y border-t">
+            <ul className="mt-4 divide-y border-t">
               {events.data.map((event) => (
                 <FeedRow key={event.id} event={event} />
               ))}
