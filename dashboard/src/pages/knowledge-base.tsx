@@ -2,7 +2,7 @@ import { BookOpen, Search } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link, useParams } from "react-router"
 
-import { EmptyState, ErrorState, Page, PageHeader, Panel, Skeleton } from "@/components/primitives"
+import { EmptyState, ErrorState, Kbd, Page, PageHeader, Panel, Skeleton } from "@/components/primitives"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -57,14 +57,14 @@ function Editor({
       }}
     >
       <div className="flex flex-1 flex-col gap-5 p-5">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{sectionLabel(entry.section)}</p>
+        <p className="text-xs text-muted-foreground">{sectionLabel(entry.section)}</p>
         <div className="flex flex-col gap-2">
           <Label htmlFor="entry-title">Title</Label>
           <Input
             id="entry-title"
             value={value.title}
             onChange={(event) => onChange({ ...value, title: event.target.value })}
-            className="h-10 text-base font-medium md:text-base"
+            className="h-11 px-4 text-base font-medium md:text-base"
           />
         </div>
         <div className="flex flex-1 flex-col gap-2">
@@ -75,7 +75,7 @@ function Editor({
             value={value.content}
             onChange={(event) => onChange({ ...value, content: event.target.value })}
             aria-describedby="entry-hint"
-            className="min-h-80 flex-1 resize-none font-mono text-sm leading-relaxed"
+            className="min-h-80 flex-1 resize-none px-4 py-3 font-mono text-[13px] leading-6 md:text-[13px]"
           />
           <p id="entry-hint" className="text-xs text-muted-foreground">
             Write it the way you would brief a new colleague. The AI answers only from what is written here.
@@ -83,8 +83,13 @@ function Editor({
         </div>
       </div>
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3">
-        <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
-          {dirty ? "Unsaved changes" : `${words} words`}
+        <p className="flex items-center gap-3 text-xs text-muted-foreground tabular-nums">
+          <span aria-live="polite">{dirty ? "Unsaved changes" : `${words} words`}</span>
+          <span className="flex items-center gap-1.5">
+            <Kbd>Ctrl</Kbd>
+            <Kbd>S</Kbd>
+            <span className="ml-0.5">saves</span>
+          </span>
         </p>
         <div className="flex gap-2">
           <Button type="button" variant="ghost" onClick={onDiscard} disabled={!dirty || save.isPending} className="h-9 px-3.5">
@@ -163,8 +168,8 @@ export function KnowledgeBasePage() {
               </EmptyState>
             ) : (
               sections.map(([section, items]) => (
-                <div key={section} className="mb-4 last:mb-0">
-                  <p className="px-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{sectionLabel(section)}</p>
+                <div key={section} className="mb-5 last:mb-0">
+                  <p className="px-2 pb-1.5 text-xs text-muted-foreground">{sectionLabel(section)}</p>
                   <ul>
                     {items.map((entry) => (
                       <li key={entry.id}>
@@ -173,12 +178,12 @@ export function KnowledgeBasePage() {
                           aria-current={entry.id === selected?.id ? "page" : undefined}
                           className={cn(
                             "flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
-                            entry.id === selected?.id && "bg-accent font-medium hover:bg-accent"
+                            entry.id === selected?.id && "bg-accent font-medium hover:bg-accent dark:bg-accent"
                           )}
                         >
                           <span className="truncate">{entry.title}</span>
                           {drafts[entry.id] && (
-                            <span className="size-1.5 shrink-0 rounded-full bg-primary">
+                            <span className="h-3 w-1.5 shrink-0 rounded-[1px] bg-primary">
                               <span className="sr-only">Unsaved changes</span>
                             </span>
                           )}

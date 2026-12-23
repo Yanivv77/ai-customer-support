@@ -52,9 +52,9 @@ export function AddEntryForm({
   }
 
   return (
-    <form onSubmit={submit} className={cn("flex flex-col gap-3 rounded-md border bg-card p-4", className)}>
+    <form onSubmit={submit} className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-card", className)}>
       {context && (
-        <p dir="auto" className="line-clamp-3 rounded-md bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
+        <p dir="auto" className="line-clamp-3 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
           <span className="font-medium text-foreground">Customer asked: </span>
           {context}
         </p>
@@ -66,7 +66,7 @@ export function AddEntryForm({
             id={`${id}-section`}
             value={form.section}
             onChange={(event) => setForm({ ...form, section: event.target.value })}
-            className="h-9 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+            className="h-9 rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 dark:bg-background/60"
           >
             {sections.map((name) => (
               <option key={name} value={name}>

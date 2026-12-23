@@ -1,8 +1,8 @@
-import { ArrowLeft, Check, Inbox, PartyPopper, ListChecks, MessagesSquare, RotateCcw, Search, Send, Sparkles, UserRound } from "lucide-react"
+import { ArrowLeft, Check, CircleCheck, Inbox, ListChecks, MessagesSquare, RotateCcw, Search, Send, UserRound, Zap } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Link, NavLink, useParams, useSearchParams } from "react-router"
 
-import { EmptyState, ErrorState, Page, PageHeader, Panel, Segmented, Skeleton } from "@/components/primitives"
+import { EmptyState, ErrorState, Kbd, Page, PageHeader, Panel, Segmented, Skeleton } from "@/components/primitives"
 import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,7 +21,7 @@ const PAGE_SIZE = 50
 
 function Avatar({ email }: { email: string }) {
   return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground" aria-hidden>
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-[11px] font-medium text-muted-foreground" aria-hidden>
       {initials(email)}
     </span>
   )
@@ -34,8 +34,8 @@ function TicketItem({ ticket, search }: { ticket: Ticket; search: string }) {
         to={{ pathname: `/tickets/${ticket.id}`, search }}
         className={({ isActive }) =>
           cn(
-            "flex gap-3 border-l-2 border-transparent px-4 py-3 outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted/60",
-            isActive && "border-primary bg-accent/60 hover:bg-accent/60"
+            "relative flex gap-3 px-4 py-3.5 transition-colors duration-150 outline-none hover:bg-muted/60 focus-visible:bg-muted/60",
+            isActive && "bg-muted before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary hover:bg-muted"
           )
         }
       >
@@ -47,7 +47,7 @@ function TicketItem({ ticket, search }: { ticket: Ticket; search: string }) {
               {timeAgo(ticket.updated_at)}
             </time>
           </p>
-          <p className="mt-0.5 truncate text-sm text-foreground/80" dir="auto">
+          <p className="mt-0.5 truncate text-sm text-muted-foreground" dir="auto">
             {ticket.subject || "(no subject)"}
           </p>
           <div className="mt-2 flex items-center gap-2">
@@ -63,9 +63,9 @@ function TicketItem({ ticket, search }: { ticket: Ticket; search: string }) {
 function MessageCard({ message }: { message: Message }) {
   const ours = message.direction === "out"
   const byTeam = message.sent_by === "agent"
-  const Author = byTeam ? UserRound : Sparkles
+  const Author = byTeam ? UserRound : Zap
   return (
-    <li className={cn("flex max-w-[85%] flex-col gap-1", ours ? "items-end self-end" : "items-start self-start")}>
+    <li className={cn("flex max-w-[min(85%,40rem)] flex-col gap-1.5", ours ? "items-end self-end" : "items-start self-start")}>
       <p className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
         {ours && <Author className="size-3.5 text-primary" aria-hidden />}
         <span className="font-medium text-foreground/80">{!ours ? message.from_address : byTeam ? "Your team" : "AI reply"}</span>
@@ -76,8 +76,8 @@ function MessageCard({ message }: { message: Message }) {
       <p
         dir="auto"
         className={cn(
-          "rounded-lg border px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap",
-          ours ? "border-primary/25 bg-primary/8" : "bg-card"
+          "rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap",
+          ours ? "rounded-tr-sm bg-primary/10" : "rounded-tl-sm border bg-card shadow-card"
         )}
       >
         {message.body}
@@ -103,39 +103,45 @@ function Composer({ ticket, draft, onDraft }: { ticket: Ticket; draft: string; o
         submit(false)
       }}
     >
-      <label htmlFor="reply" className="text-xs font-medium text-muted-foreground">
-        Reply to {ticket.customer_email}
-      </label>
-      <Textarea
-        id="reply"
-        dir="auto"
-        value={draft}
-        onChange={(event) => onDraft(event.target.value)}
-        onKeyDown={(event) => {
-          // Ctrl/Cmd+Enter sends, like a mail client.
-          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-            event.preventDefault()
-            submit(false)
-          }
-        }}
-        placeholder="Write your reply. It is sent as an email in the same thread."
-        maxLength={10_000}
-        disabled={send.isPending}
-        className="mt-1.5 max-h-60 min-h-24 text-sm leading-relaxed"
-      />
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">Sent to the customer as an email right away. Ctrl+Enter to send.</p>
-        <div className="flex gap-2">
-          {ticket.status !== "resolved" && (
-            <Button type="button" variant="outline" disabled={empty || send.isPending} onClick={() => submit(true)} className="h-9 px-3.5">
-              <Check aria-hidden />
-              Send and resolve
+      <div className="rounded-xl border border-input shadow-card transition-[border-color,box-shadow] duration-150 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/25">
+        <label htmlFor="reply" className="block px-4 pt-3 text-xs text-muted-foreground">
+          Reply to <span className="text-foreground">{ticket.customer_email}</span>
+        </label>
+        <Textarea
+          id="reply"
+          dir="auto"
+          value={draft}
+          onChange={(event) => onDraft(event.target.value)}
+          onKeyDown={(event) => {
+            // Ctrl/Cmd+Enter sends, like a mail client.
+            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+              event.preventDefault()
+              submit(false)
+            }
+          }}
+          placeholder="Write your reply"
+          maxLength={10_000}
+          disabled={send.isPending}
+          className="max-h-60 min-h-20 resize-none border-0 bg-transparent px-4 py-3 text-sm leading-relaxed shadow-none focus-visible:ring-0 disabled:bg-transparent dark:bg-transparent"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-3">
+          <p className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
+            <Kbd>Ctrl</Kbd>
+            <Kbd>Enter</Kbd>
+            <span className="ml-0.5">sends it to the customer right away</span>
+          </p>
+          <div className="flex gap-2">
+            {ticket.status !== "resolved" && (
+              <Button type="button" variant="outline" disabled={empty || send.isPending} onClick={() => submit(true)} className="h-9 px-3.5">
+                <Check aria-hidden />
+                Send and resolve
+              </Button>
+            )}
+            <Button type="submit" disabled={empty || send.isPending} className="h-9 px-3.5">
+              <Send aria-hidden />
+              {send.isPending ? "Sending" : "Send reply"}
             </Button>
-          )}
-          <Button type="submit" disabled={empty || send.isPending} className="h-9 px-3.5">
-            <Send aria-hidden />
-            {send.isPending ? "Sending" : "Send reply"}
-          </Button>
+          </div>
         </div>
       </div>
     </form>
@@ -175,10 +181,10 @@ function Conversation({
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold" dir="auto">
+            <h2 className="text-lg leading-6 font-medium" dir="auto">
               {ticket.subject || "(no subject)"}
             </h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {ticket.customer_email}
               {ticket.category && ` · ${sectionLabel(ticket.category)}`}
               {` · #${ticket.id}`}
@@ -200,7 +206,7 @@ function Conversation({
           </div>
         </div>
         {ticket.proposed_action && ticket.status === "escalated" && (
-          <div className="mt-4 flex gap-3 rounded-lg border border-warning/30 bg-warning/8 px-3.5 py-3">
+          <div className="mt-4 flex gap-3 rounded-lg bg-warning/8 px-4 py-3">
             <ListChecks className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
             <div className="text-sm">
               <p className="font-medium">Suggested next step</p>
@@ -210,13 +216,13 @@ function Conversation({
         )}
       </header>
 
-      <div className="min-h-40 flex-1 overflow-y-auto bg-muted/30 px-5 py-5">
+      <div className="min-h-40 flex-1 overflow-y-auto bg-background/60 px-5 py-6">
         {error ? (
           <ErrorState error={error} onRetry={refetch} />
         ) : !messages ? (
           <div className="flex flex-col gap-4">
-            <Skeleton className="h-20 w-2/3 rounded-lg" />
-            <Skeleton className="h-28 w-2/3 self-end rounded-lg" />
+            <Skeleton className="h-20 w-2/3 rounded-xl" />
+            <Skeleton className="h-28 w-2/3 self-end rounded-xl" />
           </div>
         ) : messages.length === 0 ? (
           <EmptyState icon={MessagesSquare} title="No messages saved for this ticket" />
@@ -307,7 +313,7 @@ export function TicketsPage() {
                 ))}
               </div>
             ) : items.length === 0 && filter === "escalated" && !q ? (
-              <EmptyState icon={PartyPopper} title="All clear">
+              <EmptyState icon={CircleCheck} title="All clear">
                 No ticket is waiting for a person. Everything else is under All.
               </EmptyState>
             ) : items.length === 0 ? (

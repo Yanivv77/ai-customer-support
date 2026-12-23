@@ -21,6 +21,11 @@ export default function App() {
     if (!loggedIn) client.clear()
   }, [loggedIn, client])
 
+  // The login page can be scrolled on a small screen. Open the dashboard at its top.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [loggedIn])
+
   if (!loggedIn) return <LoginPage />
 
   // Hash routes work with the plain static file mount in FastAPI: no server fallback needed.
