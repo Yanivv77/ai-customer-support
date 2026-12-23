@@ -34,3 +34,16 @@ body {
   outline: 2px solid #1f5fae;
   outline-offset: 2px;
 }
+
+/* The night shift is a full-frame film: no page around it */
+html[data-night] body {
+  background: #0a1830;
+}
+
+html[data-night] .page {
+  padding: 0;
+}
+
+html[data-night] .page__scene {
+  width: min(100%, 1920px);
+}

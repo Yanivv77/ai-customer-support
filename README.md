@@ -2,9 +2,11 @@
 
 **An AI that answers customer emails for an e-bike shop in seconds, and knows when to hand one to a person.**
 
-[![Watch the walkthrough](docs/media/support-walkthrough.gif)](docs/media/support-walkthrough.mp4)
+**[Try the live demo](https://ebikes-support-demo.vercel.app)**: the full dashboard on invented customers, no account needed.
 
-<sub>The dashboard in sample-data mode, shown at 2× speed. [Full video (1:33, MP4)](docs/media/support-walkthrough.mp4)</sub>
+[![The shop is closed, support is open: the AI answers a sizing question, hands a swollen battery to a person, and the week adds up to 43 of 47 emails answered on the dashboard](docs/media/night-shift.webp)](docs/media/night-shift.mp4)
+
+<sub>One night at the shop, then the real dashboard on sample data. The customers and numbers are invented. [Watch in full quality (22 s, MP4)](docs/media/night-shift.mp4)</sub>
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
@@ -80,7 +82,7 @@ flowchart LR
 - Statistics are computed in SQL, so the numbers stay correct as the inbox grows.
 - Filters live in the URL (shareable links), unsent replies are kept per ticket, and every page has loading, empty and error states.
 - Light and dark themes, keyboard shortcuts, and layouts that work on a phone.
-- A **sample-data mode** runs the whole dashboard in the browser with invented customers, which is how the video above was recorded.
+- A **sample-data mode** runs the whole dashboard in the browser with invented customers. The film above ends on it.
 
 ## Security
 

@@ -1,22 +1,27 @@
-// A page for recording the demo video: the scene, full width, and a Replay
+// A page for recording the demo videos: a scene, full width, and a Replay
 // button outside the stage. Open /stage/ on the dashboard's dev server.
-// Add ?clean to hide the button while recording.
+// ?clean hides the button while recording. ?scene=support-demo opens the older, inbox scene.
 import "@fontsource-variable/geist"
-import { StrictMode, useState } from "react"
+import { StrictMode, useState, type ComponentType } from "react"
 import { createRoot } from "react-dom/client"
 
-import SupportDemo from "./support-demo"
 import "./page.css"
+
+const query = new URLSearchParams(location.search)
+const older = query.get("scene") === "support-demo"
+
+// Loaded on demand: the night shift brings the dashboard's own styles with it
+const { default: Scene }: { default: ComponentType } = await (older ? import("./support-demo") : import("./night-shift"))
+document.documentElement.toggleAttribute("data-night", !older)
 
 function Page() {
   const [run, setRun] = useState(0)
-  const clean = new URLSearchParams(location.search).has("clean")
   return (
     <main className="page">
       <div className="page__scene" id="scene">
-        <SupportDemo key={run} />
+        <Scene key={run} />
       </div>
-      {!clean && (
+      {!query.has("clean") && (
         <button type="button" className="page__replay" onClick={() => setRun((n) => n + 1)}>
           Replay
         </button>

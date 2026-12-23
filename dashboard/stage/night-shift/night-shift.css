@@ -1,0 +1,387 @@
+/* The film's own layout. Colours, type and the photo are the dashboard's. */
+
+@property --ns-solid {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+.ns {
+  --arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --travel: cubic-bezier(0.45, 0, 0.1, 1);
+}
+
+.ns {
+  position: relative;
+  overflow: hidden;
+}
+
+.ns-behind {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 810px;
+  transform-origin: 0 0;
+}
+
+.ns .ss-stage {
+  overflow: hidden;
+  background: none;
+  color: #fff;
+  font-family: "Geist Variable", system-ui, sans-serif;
+}
+
+.ns-film,
+.ns-dash,
+.ns-shade,
+.ns-night {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---- The photo ---- */
+
+.ns-film {
+  overflow: hidden;
+  background: #0a1830;
+  transition: clip-path 1.35s var(--travel), opacity 0.35s ease;
+}
+
+.ns-film[data-landed] {
+  opacity: 0;
+}
+
+.ns-photo {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  mask: linear-gradient(to left, #000 var(--ns-solid), transparent calc(var(--ns-solid) + 55%));
+  transition: transform 1.7s var(--travel), --ns-solid 1.7s var(--travel);
+}
+
+.ns-film[data-pose="wide"] .ns-photo {
+  transition: transform 3.6s var(--arrive);
+}
+
+.ns-film[data-pose="drift"] .ns-photo {
+  transition-duration: 6s;
+  transition-timing-function: cubic-bezier(0.3, 0.2, 0.3, 1);
+}
+
+.ns-film[data-pose="banner"] .ns-photo,
+.ns-film[data-pose="banner"] .ns-score {
+  transition-duration: 1.35s;
+}
+
+.ns-photo img {
+  position: absolute;
+  inset: 0;
+  width: 1440px;
+  max-width: none;
+  height: 810px;
+}
+
+.ns-unlit {
+  opacity: 0;
+}
+
+/* Calm ground behind the conversation */
+.ns-shade {
+  background: linear-gradient(to right, rgb(10 24 48 / 78%), rgb(10 24 48 / 45%) 45%, transparent 68%);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.ns-shade[data-on] {
+  opacity: 1;
+}
+
+/* ---- 1. The headline ---- */
+
+.ns-headline {
+  position: absolute;
+  top: 76px;
+  left: 84px;
+  font-size: 116px;
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  transition: transform 0.7s var(--travel), opacity 0.45s ease;
+}
+
+.ns-headline p {
+  margin: 0;
+}
+
+.ns-headline[data-out] {
+  opacity: 0;
+  transform: translateY(-90px);
+}
+
+/* ---- 2 and 3. The conversations ---- */
+
+.ns-talk {
+  position: absolute;
+  top: 72px;
+  left: 88px;
+  display: flex;
+  width: 800px;
+  flex-direction: column;
+  gap: 26px;
+  transition: transform 0.7s var(--travel), opacity 0.4s ease;
+}
+
+.ns-talk[data-past] {
+  opacity: 0;
+  transform: translateY(-120px);
+}
+
+.ns-in {
+  opacity: 0;
+  transform: translateY(40px);
+  will-change: transform;
+  transition: transform 0.8s var(--arrive), opacity 0.35s ease;
+}
+
+.ns-in[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.ns-ask {
+  align-self: flex-start;
+}
+
+.ns-answer {
+  align-self: flex-end;
+}
+
+.ns-by {
+  margin: 0 6px 10px;
+  color: #eef2f7;
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+.ns-by--ai {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ns-bubble {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 22px 30px 26px;
+  border-radius: 30px;
+  box-shadow: 0 24px 56px rgb(4 12 28 / 40%);
+  font-size: 40px;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.ns-bubble--ask {
+  border-top-left-radius: 6px;
+  background: #fff;
+  color: #18181b;
+}
+
+.ns-bubble--ai {
+  border-top-right-radius: 6px;
+  background: #256abf;
+}
+
+.ns-steps {
+  display: flex;
+  gap: 22px;
+  padding: 0 6px;
+  font-size: 22px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ns-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  transform: translateX(-10px);
+  will-change: transform;
+  transition: opacity 0.3s ease, transform 0.5s var(--arrive);
+}
+
+.ns-step[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.ns-cell {
+  width: 10px;
+  height: 24px;
+  border-radius: 2px;
+  background: #6aa5ec;
+}
+
+.ns-step[data-person] .ns-cell {
+  background: #e8703c;
+}
+
+.ns-person {
+  box-sizing: border-box;
+  display: flex;
+  align-self: flex-end;
+  align-items: flex-start;
+  gap: 18px;
+  width: 616px;
+  padding: 20px 28px 22px 24px;
+  border-radius: 20px;
+  background: #e8703c;
+  box-shadow: 0 24px 56px rgb(4 12 28 / 40%);
+  color: #1d0d05;
+  font-size: 23px;
+  line-height: 32px;
+}
+
+.ns-person svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-top: 6px;
+}
+
+.ns-person strong {
+  display: block;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 44px;
+  letter-spacing: -0.015em;
+}
+
+/* ---- 4. The week ---- */
+
+.ns-score {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 448px;
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+  transform-origin: 0 0;
+  transition: transform 1.7s var(--travel), opacity 0.5s ease;
+}
+
+.ns-score[data-on] {
+  opacity: 1;
+}
+
+/* "Overview" is the page's name: it only belongs once this is the page */
+.ns-overview {
+  opacity: 0;
+  transition: opacity 0.4s ease 0.8s;
+}
+
+.ns-overview[data-on] {
+  opacity: 1;
+}
+
+.ns-week {
+  transform: translateX(-68px);
+  transition: transform 1.35s var(--travel);
+}
+
+.ns-week[data-on] {
+  transform: none;
+}
+
+.ns-strip {
+  position: relative;
+  height: 16px;
+  margin-top: 24px;
+}
+
+.ns-strip span {
+  position: absolute;
+  inset: 0;
+}
+
+.ns-rest {
+  margin: 14px 0 0;
+  color: rgb(255 255 255 / 85%);
+  font-size: 15px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: transform 0.6s var(--arrive), opacity 0.3s ease;
+}
+
+.ns-rest[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- 5. The dashboard ---- */
+
+.ns-dash {
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.ns-dash aside {
+  height: 810px;
+}
+
+.ns-dash[data-run] aside,
+.ns-dash[data-run] main > * > :nth-child(n + 2) {
+  animation: ns-rise 0.9s var(--arrive) 0.35s both;
+}
+
+.ns-dash[data-run] main > * > :nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+.ns-dash[data-run] aside {
+  animation-name: ns-slide;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The charts wait until the banner is out of their way */
+  .ns-dash[data-run] main > * > :nth-child(3) .origin-bottom,
+  .ns-dash[data-run] main > * > :nth-child(3) .origin-left {
+    animation-duration: 0.9s;
+    animation-delay: 0.95s !important;
+  }
+}
+
+@keyframes ns-rise {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+}
+
+@keyframes ns-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+
+/* ---- The seam ---- */
+
+.ns-night {
+  background: #0a1830;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+.ns-night[data-on] {
+  opacity: 1;
+}

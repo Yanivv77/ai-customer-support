@@ -55,9 +55,10 @@ src/components/       shell, charts, shared pieces
 
 ## Demo video scene
 
-`stage/` holds a scripted animation of the panel for recording, built with the
+`stage/` holds the film at the top of the project README, built with the
 [Stageshow](https://github.com/benjitaylor/skills/tree/main/stageshow) kit
-(copied into `stage/kit/`, MIT). It is an illustration, not the live app.
+(copied into `stage/kit/`, MIT). The emails are scripted. The dashboard at the
+end is the real app on sample data, so it follows the app's design.
 
 ```bash
 npm run dev
@@ -65,8 +66,12 @@ npm run dev
 # open http://localhost:5173/stage/?clean  (no button, for recording)
 ```
 
-The story and its checks are in `stage/support-demo/REHEARSAL.md`.
+Use a window at least 1280 px wide, or the dashboard shows its phone layout.
+The story and its checks are in `stage/night-shift/REHEARSAL.md`. An older scene
+of the inbox is still at `/stage/?scene=support-demo`.
 
 ## Deploy
 
-The Dockerfile in the project root builds this folder and the API serves it at `/`. Apply the database migrations in `supabase/migrations` before deploying a version that needs them.
+**Public demo.** `vercel --prod` from this folder publishes a demo-only build. `vercel.json` sets `VITE_DEMO_ONLY=true`, which removes the login form, and its headers block every network request, so the page cannot reach a server.
+
+**Real dashboard.** The Dockerfile in the project root builds this folder and the API serves it at `/`. Apply the database migrations in `supabase/migrations` before deploying a version that needs them.
