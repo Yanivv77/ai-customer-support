@@ -43,3 +43,7 @@ The film was rendered frame by frame at 1920 x 1080, 60 fps, by stepping the
 kit's virtual clock (`installVirtualClock` in `kit/clock.ts`) and saving one
 screenshot per step, then encoded with ffmpeg. `docs/media/night-shift.mp4` ends
 on the dashboard. The looping `night-shift.webp` keeps the fade.
+
+Encode the WebP with every frame whole (Pillow, `kmin=0, kmax=1`). ffmpeg's
+`libwebp_anim` skips small changes between frames, which leaves blocky patches
+in the sky.
